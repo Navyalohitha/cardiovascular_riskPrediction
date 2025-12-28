@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardiovascular Risk Prediction AI</title>
+    
+    <!-- PyScript -->
+    <link rel="stylesheet" href="https://pyscript.net/releases/2023.03.1/pyscript.css" />
+    <script defer src="https://pyscript.net/releases/2023.03.1/pyscript.js"></script>
+    
+    <!-- Styles (Dark Theme Premium) -->
+    <style>
+        body {
+            background-color: #0E1117;
+            color: #FAFAFA;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #ffffff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        h3 {
+            text-align: center;
+            color: #e0e0e0;
+            font-weight: normal;
+        }
+        .card {
+            background-color: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 768px) {
+            .form-grid { grid-template-columns: 1fr; }
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #ff4b4b;
+        }
+        select, input[type="range"], input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #333;
+            background-color: #262730;
+            color: white;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #ff4b4b;
+            color: white;
+            border-radius: 20px;
+            padding: 12px 30px;
+            border: none;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 20px;
+        }
+        button:hover {
+            background-color: #ff3333;
+            transform: scale(1.02);
+        }
+        #result {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 1.2em;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+        }
+        .loading {
+            color: #ffff00;
+            text-align: center;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>❤️ Cardiovascular Risk Prediction AI</h1>
+    <h3>Predict your 10-year risk of Coronary Heart Disease with advanced Machine Learning</h3>
+    
+    <div id="loading_status" class="loading">Loading Python Environment and Model...</div>
+
+    <div class="card">
+        <div class="form-grid">
+            <!-- Column 1 -->
+            <div>
+                <label>Age: <span id="age_val">50</span></label>
+                <input type="range" id="age" min="30" max="80" value="50" oninput="document.getElementById('age_val').innerText=this.value">
+
+                <label>Sex</label>
+                <select id="sex">
+                    <option value="M">Male</option>
+                    <option value="F">Female</option>
+                </select>
+
+                <label>Education Level</label>
+                <select id="education">
+                    <option value="1.0">1: Some High School</option>
+                    <option value="2.0">2: High School / GED</option>
+                    <option value="3.0">3: Some College / Vocational</option>
+                    <option value="4.0">4: College Degree</option>
+                </select>
+
+                <label>Current Smoker?</label>
+                <select id="is_smoking" onchange="toggleCigs()">
+                    <option value="YES">Yes</option>
+                    <option value="NO">No</option>
+                </select>
+
+                <div id="cigs_container">
+                    <label>Cigarettes Per Day: <span id="cigs_val">0</span></label>
+                    <input type="range" id="cigsPerDay" min="0" max="70" value="0" oninput="document.getElementById('cigs_val').innerText=this.value">
+                </div>
+
+                <label>On Blood Pressure Medication?</label>
+                <select id="BPMeds">
+                    <option value="0.0">No</option>
+                    <option value="1.0">Yes</option>
+                </select>
+
+                <label>History of Stroke?</label>
+                <select id="prevalentStroke">
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+            </div>
+
+            <!-- Column 2 -->
+            <div>
+                <label>Prevalent Hypertension?</label>
+                <select id="prevalentHyp">
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+
+                <label>History of Diabetes?</label>
+                <select id="diabetes">
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+
+                <label>Total Cholesterol (mg/dL): <span id="chol_val">200.0</span></label>
+                <input type="range" id="totChol" min="100" max="600" value="200" step="1" oninput="document.getElementById('chol_val').innerText=this.value">
+
+                <label>Systolic Blood Pressure: <span id="sys_val">120.0</span></label>
+                <input type="range" id="sysBP" min="80" max="300" value="120" step="1" oninput="document.getElementById('sys_val').innerText=this.value">
+
+                <label>Diastolic Blood Pressure: <span id="dia_val">80.0</span></label>
+                <input type="range" id="diaBP" min="40" max="150" value="80" step="1" oninput="document.getElementById('dia_val').innerText=this.value">
+
+                <label>BMI: <span id="bmi_val">25.0</span></label>
+                <input type="range" id="BMI" min="15" max="50" value="25" step="0.1" oninput="document.getElementById('bmi_val').innerText=this.value">
+
+                <label>Heart Rate (bpm): <span id="hr_val">75.0</span></label>
+                <input type="range" id="heartRate" min="40" max="150" value="75" step="1" oninput="document.getElementById('hr_val').innerText=this.value">
+
+                <label>Glucose Level (mg/dL): <span id="glu_val">80.0</span></label>
+                <input type="range" id="glucose" min="40" max="400" value="80" step="1" oninput="document.getElementById('glu_val').innerText=this.value">
+            </div>
+        </div>
+
+        <button id="predict-btn" py-click="predict_risk()">Predict Risk</button>
+        <div id="result"></div>
+    </div>
+</div>
+
+<script>
+    function toggleCigs() {
+        var smoker = document.getElementById('is_smoking').value;
+        var container = document.getElementById('cigs_container');
+        if (smoker === 'YES') {
+            container.style.display = 'block';
+        } else {
+            container.style.display = 'none';
+            document.getElementById('cigsPerDay').value = 0;
+            document.getElementById('cigs_val').innerText = '0';
+        }
+    }
+</script>
+
+<py-config>
+    packages = ["numpy", "pandas", "scikit-learn", "joblib"]
+    
+    [[fetch]]
+    files = ["model_web.pkl"]
+</py-config>
+
+<py-script>
+import js
+import joblib
+import pandas as pd
+import numpy as np
+from pyodide.ffi import create_proxy
+
+model = None
+try:
+    # Load the optimized inference pipeline
+    model = joblib.load("model_web.pkl")
+    js.document.getElementById("loading_status").innerHTML = "✅ AI Model Loaded & Ready"
+    js.document.getElementById("loading_status").style.color = "#00ff00"
+except Exception as e:
+    js.document.getElementById("loading_status").innerHTML = f"❌ Error loading model: {e}"
+    js.document.getElementById("loading_status").style.color = "#ff0000"
+
+def predict_risk(*args):
+    if model is None:
+        return
+
+    try:
+        # Get values from DOM
+        age = float(js.document.getElementById("age").value)
+        sex = js.document.getElementById("sex").value
+        education = float(js.document.getElementById("education").value)
+        is_smoking = js.document.getElementById("is_smoking").value
+        cigsPerDay = float(js.document.getElementById("cigsPerDay").value)
+        BPMeds = float(js.document.getElementById("BPMeds").value)
+        prevalentStroke = int(js.document.getElementById("prevalentStroke").value)
+        prevalentHyp = int(js.document.getElementById("prevalentHyp").value)
+        diabetes = int(js.document.getElementById("diabetes").value)
+        totChol = float(js.document.getElementById("totChol").value)
+        sysBP = float(js.document.getElementById("sysBP").value)
+        diaBP = float(js.document.getElementById("diaBP").value)
+        BMI = float(js.document.getElementById("BMI").value)
+        heartRate = float(js.document.getElementById("heartRate").value)
+        glucose = float(js.document.getElementById("glucose").value)
+
+        # Create DataFrame
+        data = {
+            'age': [age],
+            'education': [education],
+            'sex': [sex],
+            'is_smoking': [is_smoking],
+            'cigsPerDay': [cigsPerDay],
+            'BPMeds': [BPMeds],
+            'prevalentStroke': [prevalentStroke],
+            'prevalentHyp': [prevalentHyp],
+            'diabetes': [diabetes],
+            'totChol': [totChol],
+            'sysBP': [sysBP],
+            'diaBP': [diaBP],
+            'BMI': [BMI],
+            'heartRate': [heartRate],
+            'glucose': [glucose]
+        }
+        input_df = pd.DataFrame(data)
+
+        # Predict
+        prediction = model.predict(input_df)[0]
+        probability = model.predict_proba(input_df)[0][1]
+
+        # Display Result
+        result_div = js.document.getElementById("result")
+        result_div.style.display = "block"
+        
+        if prediction == 1:
+            result_div.style.backgroundColor = "rgba(255, 0, 0, 0.2)"
+            result_div.style.border = "1px solid #ff4b4b"
+            result_div.innerHTML = f"⚠️ <strong>High Risk Detected</strong><br>Probability: {probability:.1%}<br>Please consult a cardiologist."
+        else:
+            result_div.style.backgroundColor = "rgba(0, 255, 0, 0.2)"
+            result_div.style.border = "1px solid #00ff00"
+            result_div.innerHTML = f"✅ <strong>Low Risk Detected</strong><br>Probability: {probability:.1%}<br>Keep maintaining a healthy lifestyle!"
+
+    except Exception as e:
+        js.console.log(str(e))
+        js.alert(f"Prediction Error: {e}")
+
+</py-script>
+
+</body>
+</html>
